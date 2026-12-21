@@ -233,13 +233,15 @@ itself. This holds for both build paths (`asio_unix.c` for Wine 11+,
 `jackbridge.c` for the legacy build). JACK is a **runtime** dependency — you
 need a running JACK server and `libjack.so.0` present, nothing at compile time.
 
-**Building against a self-built Wine** instead of a distribution package: point
-`WINE_PREFIX` at your installation and put its `bin/` on PATH, so that the Wine
-headers and `winebuild` are picked up from there:
+**Building against a custom or specific Wine installation** (e.g., `/opt/wine-stable` or a self-built Wine): point `WINE_PREFIX` at your installation and put its `bin/` on `PATH` so its `winebuild` is picked up. If the Wine headers reside in a separate directory (e.g., when `wine-stable-dev` is not installed under `$(WINE_PREFIX)/include`), also pass `WINE_INCLUDE_DIR`:
 
 ```sh
-PATH=/path/to/wine/bin:$PATH \
-make -f Makefile.wine11 all WINE_PREFIX=/path/to/wine
+PATH=/opt/wine-stable/bin:$PATH \
+make -f Makefile.wine11 all WINE_PREFIX=/opt/wine-stable
+
+# Optional: override Wine header path separately from WINE_PREFIX
+PATH=/opt/wine-stable/bin:$PATH \
+make -f Makefile.wine11 all WINE_PREFIX=/opt/wine-stable WINE_INCLUDE_DIR=/path/to/wine/include
 ```
 
 ### Build Commands (Wine 11+)
@@ -552,7 +554,7 @@ wineasio:err: Unhandled exception code c0000409
 ```
 This is caused by a struct ABI alignment mismatch between 32-bit Linux (where `double` aligns to 4 bytes in SysV i386 ABI) and 32-bit Windows (where `double` aligns to 8 bytes). This offset error caused `GetSampleRate()` to return `0.000000 Hz`, triggering division-by-zero crashes in DAWs.
 
-**Fix:** `Makefile.wine11` now compiles 32-bit Unix libraries with `-malign-double`, ensuring 100% binary compatibility with 32-bit Windows structures.
+**Fix:** `Makefile.wine11` compiles 32-bit multiarch Unix libraries with `-malign-double`, and all cross-boundary pointer fields in `unixlib.h` (including `asio_create_buffers_params.buffer_infos` and `asio_future_params.opt`) use fixed-width `UINT64` so 32-bit PE ↔ 64-bit Unix calls under Pure New WoW64 (such as Wine 11.0 `wine-stable` on Ubuntu 26.04+) have identical 32/64-bit struct layouts.
 
 ### 32-bit apps not finding WineASIO (`status 0xc0000135`)
 
@@ -585,8 +587,6 @@ The Unix SO handles:
 - PipeWire/JACK connection and audio processing
 - Real-time audio callbacks
 - Buffer management
-
-Communication between PE and Unix uses Wine's `__wine_unix_call` interface.
 
 Communication between PE and Unix uses Wine's `__wine_unix_call` interface.
 

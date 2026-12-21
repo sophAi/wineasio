@@ -53,11 +53,12 @@ PE_LDFLAGS_32 = $(PE_LDFLAGS) -Wl,--image-base=0x10000000 -Wl,--disable-reloc-se
 
 # Flags for Unix .so (Linux side - gcc)
 # Note: Add -DWINEASIO_DEBUG to enable trace output for debugging
+WINE_INCLUDE_DIR ?= $(WINE_PREFIX)/include
 UNIX_CFLAGS = -Wall -O2 -fPIC -fvisibility=hidden
 UNIX_CFLAGS += -DWINE_UNIX_LIB -D__WINESRC__
-UNIX_CFLAGS += -I$(WINE_PREFIX)/include
-UNIX_CFLAGS += -I$(WINE_PREFIX)/include/wine
-UNIX_CFLAGS += -I$(WINE_PREFIX)/include/wine/windows
+UNIX_CFLAGS += -I$(WINE_INCLUDE_DIR)
+UNIX_CFLAGS += -I$(WINE_INCLUDE_DIR)/wine
+UNIX_CFLAGS += -I$(WINE_INCLUDE_DIR)/wine/windows
 
 UNIX_LDFLAGS = -shared -fPIC
 UNIX_LIBS = -ldl -lpthread

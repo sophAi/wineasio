@@ -201,7 +201,7 @@ struct asio_create_buffers_params {
     asio_handle handle;
     LONG num_channels;
     LONG buffer_size;
-    struct asio_buffer_info *buffer_infos;  /* Array of buffer_info */
+    UINT64 buffer_infos;  /* Pointer to array of asio_buffer_info (UINT64 for WoW64 ABI safety) */
     HRESULT result;
 };
 
